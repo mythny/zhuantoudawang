@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>祁漾大王测试专用</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: "Microsoft YaHei", sans-serif;
+      background: #eaf5ff;
+      color: #4a5568;
+      overflow: hidden;
+      user-select: none;
+    }
+    .scene {
+      position: absolute;
+      width: 100%;
+      height: 100vh;
+      left: 0;
+      top: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+    }
+    .scene.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .title {
+      font-size: 22px;
+      margin-bottom: 30px;
+      color: #5a7b9f;
+      text-align: center;
+      line-height: 1.6;
+      z-index: 10;
+    }
+    .btn {
+      padding: 12px 28px;
+      background: #bdd9f7;
+      border: none;
+      border-radius: 30px;
+      font-size: 16px;
+      color: #4a7099;
+      cursor: pointer;
+      transition: background 0.3s;
+      z-index: 10;
+    }
+    .btn:hover {
+      background: #a0c7f0;
+    }
+    /* 星光样式 */
+    .star {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      background: #8ab4f8;
+      border-radius: 50%;
+      cursor: pointer;
+      animation: floatUp 8s linear forwards;
+      box-shadow: 0 0 10px #8ab4f8;
+      z-index: 999;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(100vh); opacity: 1; }
+      100% { transform: translateY(-100px); opacity: 0; }
+    }
+    .count {
+      position: absolute;
+      top: 30px;
+      font-size: 18px;
+      color: #6b8bb6;
+      z-index: 10;
+    }
+    /* 信件模块 */
+    .letter {
+      position: absolute;
+      width: 40px;
+      height: 30px;
+      background: #c6e1ff;
+      border-radius: 4px;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      cursor: grab;
+      z-index: 999;
+      transition: transform 0.1s ease;
+    }
+    .letter::before {
+      content: "";
+      position: absolute;
+      top: -10px;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 20px solid transparent;
+      border-right: 20px solid transparent;
+      border-bottom: 10px solid #c6e1ff;
+    }
+    .letter.dragging {
+      cursor: grabbing;
+      transform: translate(-50%, -50%) scale(1.05);
+    }
+    .letter.shake {
+      animation: shake 0.2s ease;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translate(-50%, -50%); }
+      25% { transform: translate(-55%, -50%); }
+      75% { transform: translate(-45%, -50%); }
+    }
+    .cloud {
+      position: absolute;
+      width: 60px;
+      height: 40px;
+      background: #d1e5ff;
+      border-radius: 20px;
+      animation: cloudMove 4s linear forwards;
+      z-index: 5;
+    }
+    .cloud::before, .cloud::after {
+      content: "";
+      position: absolute;
+      background: #d1e5ff;
+      border-radius: 50%;
+    }
+    .cloud::before {
+      width: 30px;
+      height: 30px;
+      top: -15px;
+      left: 10px;
+    }
+    .cloud::after {
+      width: 20px;
+      height: 20px;
+      top: -10px;
+      right: 10px;
+    }
+    @keyframes cloudMove {
+      0% { left: 100vw; opacity: 1; }
+      100% { left: -100px; opacity: 0; }
+    }
+    .timer {
+      position: absolute;
+      top: 30px;
+      font-size: 18px;
+      color: #6b8bb6;
+      z-index: 10;
+    }
+    /* 结局花朵 */
+    .flower {
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: #9cc9ff;
+      animation: bloom 2s ease forwards;
+      margin: 20px 0;
+    }
+    @keyframes bloom {
+      0% { width: 0; height: 0; opacity: 0; }
+      100% { width: 120px; height: 120px; opacity: 1; }
+    }
+    .text {
+      margin: 12px;
+      text-align: center;
+      line-height: 1.7;
+      color: #5a7b9f;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 场景1：开场页 -->
+  <div class="scene active" id="s1">
+    <div class="title">这是一段<br>属于砖头的小小旅程</div>
+    <button class="btn" onclick="goScene(2)">开始冒险</button>
+  </div>
+
+  <!-- 场景2：收集星光 -->
+  <div class="scene" id="s2">
+    <div class="count" id="starText">已收集：0 / 15 颗星光</div>
+  </div>
+
+  <!-- 场景3：护送信件 -->
+  <div class="scene" id="s3">
+    <div class="title">长按信件拖动，躲开云朵<br>把信安全送到终点吧</div>
+    <div class="timer" id="timer">剩余时间：15s</div>
+    <div class="letter" id="letter"></div>
+  </div>
+
+  <!-- 场景4：结局页 -->
+  <div class="scene" id="s4">
+    <div class="flower"></div>
+    <div class="text">一个小小测试服</div>
+    <div class="text">与你同行的每一天，都很美好</div>
+    <div class="text">✨ 我们要一直做好朋友 ✨</div>
+  </div>
+
+  <script>
+    // 全局场景控制
+    let currentScene = 1;
+    function goScene(num) {
+      document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+      currentScene = num;
+      document.querySelector(`#s${currentScene}`).classList.add('active');
+      
+      if (num === 2) initStarGame();
+      if (num === 3) initLetterGame();
+    }
+
+    // 星光收集模块
+    let starCount = 0;
+    const starTotal = 15;
+    let starInterval = null;
+    function initStarGame() {
+      starCount = 0;
+      document.querySelector('#s2').innerHTML = '<div class="count" id="starText">已收集：0 / 15 颗星光</div>';
+      clearInterval(starInterval);
+
+      const box = document.querySelector('#s2');
+      const st = document.querySelector('#starText');
+
+      function createStar() {
+        if (starCount >= starTotal) {
+          clearInterval(starInterval);
+          setTimeout(() => goScene(3), 600);
+          return;
+        }
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.style.left = Math.random() * (window.innerWidth - 40) + 'px';
+
+        star.addEventListener('click', (e) => {
+          e.stopPropagation();
+          starCount++;
+          st.innerText = `已收集：${starCount} / ${starTotal} 颗星光`;
+          star.remove();
+        });
+
+        box.appendChild(star);
+        setTimeout(() => {
+          if (star.parentNode) star.remove();
+        }, 8000);
+      }
+      starInterval = setInterval(createStar, 900);
+      createStar();
+    }
+
+    // 护送信件模块
+    let isDragging = false;
+    let letterTimer = null;
+    let cloudInterval = null;
+    let gameTime = 15;
+    function initLetterGame() {
+      isDragging = false;
+      gameTime = 15;
+      clearInterval(letterTimer);
+      clearInterval(cloudInterval);
+      document.querySelector('#s3').innerHTML = `
+        <div class="title">长按信件拖动，躲开云朵<br>把信安全送到终点吧</div>
+        <div class="timer" id="timer">剩余时间：${gameTime}s</div>
+        <div class="letter" id="letter"></div>
+      `;
+      
+      const letter = document.querySelector('#letter');
+      const timerText = document.querySelector('#timer');
+      const sceneBox = document.querySelector('#s3');
+
+      function startDrag(e) {
+        e.preventDefault();
+        isDragging = true;
+        letter.classList.add('dragging');
+      }
+      function moveDrag(e) {
+        if (!isDragging) return;
+        e.preventDefault();
+        
+        const clientX = e.clientX || e.touches[0].clientX;
+        const clientY = e.clientY || e.touches[0].clientY;
+
+        const maxX = window.innerWidth - 20;
+        const maxY = window.innerHeight - 20;
+        const x = Math.max(20, Math.min(clientX, maxX));
+        const y = Math.max(20, Math.min(clientY, maxY));
+
+        letter.style.left = x + 'px';
+        letter.style.top = y + 'px';
+      }
+      function endDrag() {
+        isDragging = false;
+        letter.classList.remove('dragging');
+      }
+
+      letter.addEventListener('mousedown', startDrag);
+      document.addEventListener('mousemove', moveDrag);
+      document.addEventListener('mouseup', endDrag);
+      letter.addEventListener('touchstart', startDrag);
+      document.addEventListener('touchmove', moveDrag);
+      document.addEventListener('touchend', endDrag);
+
+      function createCloud() {
+        const cloud = document.createElement('div');
+        cloud.className = 'cloud';
+        cloud.style.top = Math.random() * (window.innerHeight - 60) + 'px';
+        sceneBox.appendChild(cloud);
+
+        const collisionCheck = setInterval(() => {
+          if (!letter || !cloud.parentNode) {
+            clearInterval(collisionCheck);
+            return;
+          }
+          const letterRect = letter.getBoundingClientRect();
+          const cloudRect = cloud.getBoundingClientRect();
+          
+          if (
+            letterRect.left < cloudRect.right &&
+            letterRect.right > cloudRect.left &&
+            letterRect.top < cloudRect.bottom &&
+            letterRect.bottom > cloudRect.top
+          ) {
+            letter.classList.add('shake');
+            setTimeout(() => letter.classList.remove('shake'), 200);
+            cloud.remove();
+          }
+        }, 50);
+
+        setTimeout(() => {
+          clearInterval(collisionCheck);
+          if (cloud.parentNode) cloud.remove();
+        }, 4000);
+      }
+      cloudInterval = setInterval(createCloud, 800);
+
+      letterTimer = setInterval(() => {
+        gameTime--;
+        timerText.innerText = `剩余时间：${gameTime}s`;
+        if (gameTime <= 0) {
+          clearInterval(letterTimer);
+          clearInterval(cloudInterval);
+          alert('信件送达成功～');
+          goScene(4);
+        }
+      }, 1000);
+    }
+  </script>
+</body>
+</html>
